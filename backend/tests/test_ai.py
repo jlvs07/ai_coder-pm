@@ -47,7 +47,7 @@ def test_ai_connectivity_uses_configured_model_and_returns_answer(
 
     assert response.status_code == 200
     assert response.json() == {
-        "model": "inclusionai/ling-3.2-flash:free",
+        "model": "openrouter/auto",
         "answer": "4",
     }
     assert captured["request"].full_url == openrouter.OPENROUTER_URL

@@ -80,7 +80,7 @@ Criterio de éxito:
 ## Fase 4: Inicio de sesión simulado
 
 - [x] Añadir una pantalla de login inicial en la aplicación al acceder a `/` por primera vez.
-- [x] Implementar las credenciales temporales ficticias acordadas: `usuario` / `contraseña`.
+- [x] Implementar las credenciales temporales ficticias acordadas.
 - [x] Guardar la sesión simulada en `localStorage` para mantenerla tras recargar la página.
 - [x] Permitir cerrar sesión y volver a la vista de login.
 - [x] Proteger la visualización del tablero para que solo sea visible cuando la sesión esté activa.
@@ -95,7 +95,7 @@ Pruebas y validación:
 - [x] Cypress en contenedor: 5 pruebas E2E pasan contra el frontend servido desde FastAPI.
 
 Criterio de éxito:
-- [x] Validado: la experiencia de autenticación simulada funciona con `usuario` / `contraseña`; no representa autenticación segura y podrá sustituirse por el backend en una fase posterior.
+- [x] Validado: la experiencia de autenticación simulada funciona con las credenciales temporales; no representa autenticación segura y podrá sustituirse por el backend en una fase posterior.
 
 ---
 

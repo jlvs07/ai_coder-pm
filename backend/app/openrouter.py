@@ -4,7 +4,7 @@ import json
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-MODEL = "inclusionai/ling-3.2-flash:free"
+MODEL = "openrouter/auto"
 FALLBACK_MODELS = (
     "google/gemma-4-31b-it:free",
     "nvidia/nemotron-3.5-lightning:free",

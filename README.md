@@ -11,7 +11,7 @@ cp .env.example .env
 
 `OPENROUTER_API_KEY` es opcional para navegar y editar el tablero: sin clave, los endpoints de IA responden 503. En Windows usar `scripts/start.ps1`.
 
-Credenciales demo: `usuario` / `contraseña`. La sesión se guarda en `localStorage` y no es autenticación real. La API escucha solo en `127.0.0.1`; no exponerla en red.
+Crea tu cuenta desde el propio panel de acceso y cambia la contraseña desde la cabecera de la aplicación. La sesión se guarda en `localStorage` y la API escucha solo en `127.0.0.1`; no exponerla en red.
 
 Detener y limpiar también el perfil E2E:
 

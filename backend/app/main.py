@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.ai import router as ai_router
+from app.api.auth import router as auth_router
 from app.api.boards import router as boards_router
 from app.api.system import router as system_router
 from app.database import initialize_database
@@ -33,6 +34,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     application.include_router(system_router)
+    application.include_router(auth_router)
     application.include_router(boards_router)
     application.include_router(ai_router)
 

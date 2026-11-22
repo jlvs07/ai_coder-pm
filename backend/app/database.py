@@ -5,8 +5,12 @@ import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from uuid import uuid4
+
+from app.security import hash_password
 
 DEFAULT_USER = ("user-demo", "usuario")
+DEFAULT_PASSWORD = "contraseña"
 DEFAULT_BOARD = ("board-demo", "Kanban Studio")
 DEFAULT_COLUMNS = [
     ("col-backlog", "Backlog", 0),
@@ -103,6 +107,7 @@ def initialize_database() -> None:
             CREATE TABLE IF NOT EXISTS users (
                 id TEXT PRIMARY KEY NOT NULL,
                 username TEXT UNIQUE NOT NULL,
+                password_hash TEXT,
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
 
@@ -131,13 +136,26 @@ def initialize_database() -> None:
             );
             """
         )
+        user_columns = {
+            row["name"]
+            for row in connection.execute("PRAGMA table_info(users)").fetchall()
+        }
+        if "password_hash" not in user_columns:
+            connection.execute("ALTER TABLE users ADD COLUMN password_hash TEXT")
+
         connection.execute(
             "INSERT OR IGNORE INTO users (id, username) VALUES (?, ?)",
             DEFAULT_USER,
         )
         user = connection.execute(
-            "SELECT id FROM users WHERE username = ?", (DEFAULT_USER[1],)
+            "SELECT id, password_hash FROM users WHERE username = ?",
+            (DEFAULT_USER[1],),
         ).fetchone()
+        if user["password_hash"] is None:
+            connection.execute(
+                "UPDATE users SET password_hash = ? WHERE id = ?",
+                (hash_password(DEFAULT_PASSWORD), user["id"]),
+            )
         connection.execute(
             "INSERT OR IGNORE INTO boards (id, user_id, title) VALUES (?, ?, ?)",
             (DEFAULT_BOARD[0], user["id"], DEFAULT_BOARD[1]),
@@ -164,3 +182,22 @@ def initialize_database() -> None:
             """,
             DEFAULT_CARDS,
         )
+
+
+def create_user_board(
+    connection: sqlite3.Connection, user_id: str, title: str = "Kanban Studio"
+) -> str:
+    board_id = f"board-{uuid4().hex}"
+    connection.execute(
+        "INSERT INTO boards (id, user_id, title) VALUES (?, ?, ?)",
+        (board_id, user_id, title),
+    )
+    connection.executemany(
+        "INSERT INTO columns (id, board_id, title, position) VALUES (?, ?, ?, ?)",
+        [
+            (f"col-{uuid4().hex}", board_id, column_title, position)
+            for _, column_title, position in DEFAULT_COLUMNS
+        ],
+    )
+    return board_id
+

@@ -8,7 +8,7 @@ El esquema detallado y legible por máquina está en [database-schema.json](./da
 
 ## Entidades y relaciones
 
-- `users`: identidad de cada usuario, con `id` y `username` único. No guarda contraseñas: el login actual es una simulación frontend y no es una credencial de producción.
+- `users`: identidad de cada usuario, con `id` y `username` único. Guarda `password_hash` con PBKDF2-SHA256 y salt aleatorio.
 - `boards`: pertenece a un usuario. `UNIQUE(user_id)` garantiza un tablero por usuario.
 - `columns`: pertenece a un tablero y usa `position` para mantener el orden. El MVP inicia con las cinco columnas de demostración y permite renombrarlas.
 - `cards`: pertenece a una columna y usa `position` para ordenar tarjetas. Su `title` y `details` corresponden al modelo del frontend.
@@ -18,7 +18,8 @@ Las claves foráneas eliminan en cascada los datos dependientes al borrar usuari
 ## Persistencia del MVP
 
 - SQLite inicializa la base y las tablas al arrancar si todavía no existen.
-- Si no hay tablero para el usuario demo, se crean el tablero, las cinco columnas y las tarjetas que hoy están en `initialData`.
+- Si no hay tablero para el usuario de ejemplo, se crean el tablero, las cinco columnas y las tarjetas que hoy están en `initialData`.
+- Al registrar un usuario nuevo se crea su tablero con las cinco columnas vacías.
 - La lectura ordena columnas y tarjetas por `position` y devuelve la forma `BoardData` (`columns` con `cardIds` y `cards` indexadas por id).
 - El reordenamiento cambia la columna y posición de tarjetas en una transacción.
 
@@ -26,7 +27,11 @@ La inicialización está en `backend/app/database.py`; la API se reparte entre `
 
 ## API disponible
 
-El nombre de usuario en las rutas identifica el tablero demo; no autentica la solicitud. La autenticación sigue siendo solo una simulación frontend.
+El nombre de usuario en las rutas identifica el tablero. Las credenciales se validan en `/api/auth`, aunque no hay tokens de sesión ni control de acceso por petición en esta API local.
+
+- `POST /api/auth/register`: crea usuario y tablero.
+- `POST /api/auth/login`: valida usuario y contraseña.
+- `POST /api/auth/change-password`: cambia la contraseña verificando la actual.
 
 - `GET /api/boards/usuario`: devuelve el tablero.
 - `POST /api/boards/usuario/columns/col-backlog/cards`: crea una tarjeta (`title`, `details` opcional).

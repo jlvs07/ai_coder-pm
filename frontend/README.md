@@ -15,7 +15,7 @@ En Docker, FastAPI sirve el frontend exportado en `http://localhost:8000/`. Desd
 ./scripts/start.sh
 ```
 
-El acceso demo es `usuario` / `contraseña`. La sesión se guarda localmente en el navegador; no es autenticación segura.
+Puedes registrarte desde el panel de acceso y cambiar la contraseña desde la cabecera de la aplicación. La sesión se guarda localmente en el navegador; no es autenticación segura.
 
 ## Pruebas
 

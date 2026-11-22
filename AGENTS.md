@@ -6,7 +6,8 @@ El MVP está implementado y empaquetado en Docker. FastAPI sirve la API y la exp
 
 ## Requisitos de negocio
 
-- Login de un único usuario demo: `usuario` / `contraseña`.
+- Login y registro de usuarios desde el panel de acceso.
+- Cambio de contraseña desde dentro de la aplicación.
 - Un tablero Kanban por usuario, con cinco columnas fijas que se pueden renombrar.
 - Tarjetas editables, eliminables y movibles con arrastrar y soltar o teclado.
 - Chat lateral con IA que puede crear, editar, mover o eliminar tarjetas.
@@ -18,11 +19,12 @@ La base de datos está preparada para múltiples usuarios y tableros, aunque el 
 
 - `frontend/`: Next.js 16 con React 19, TypeScript, Tailwind y @dnd-kit. Se exporta como sitio estático.
 - `backend/`: FastAPI con SQLite. En Docker copia `frontend/out` a `app/static`.
-- `backend/app/api/`: routers HTTP por dominio (`system`, `boards`, `ai`) y esquemas de petición.
+- `backend/app/api/`: routers HTTP por dominio (`system`, `auth`, `boards`, `ai`) y esquemas de petición.
+- `backend/app/auth.py` y `backend/app/security.py`: registro, validación de credenciales y hash PBKDF2 de contraseñas.
 - `backend/app/boards.py`: persistencia y operaciones del tablero.
 - `backend/app/board_updates.py`: aplicación transaccional de acciones de la IA.
 - `backend/app/ai.py` y `backend/app/ai_actions.py`: prompt, parseo y modelos estructurados del asistente.
-- `backend/app/openrouter.py`: cliente de OpenRouter; modelo `inclusionai/ling-3.2-flash:free`.
+- `backend/app/openrouter.py`: cliente de OpenRouter; modelo `openrouter/auto`.
 - `docker-compose.yml`: servicio `api`, perfil `e2e` aislado y Cypress.
 - `scripts/`: arranque y parada para Linux/macOS (`.sh`) y Windows (`.ps1`).
 - `docs/`: planificación y revisión de código (`docs/PLAN.md`, `docs/code_revision.md`).
@@ -51,7 +53,7 @@ Si `uv` no está instalado, usar `python3 -m pytest` en `backend/`. E2E local us
 - Python 3.12 en Docker; dependencias fijadas en `backend/uv.lock`.
 - SQLite local en el volumen `kanban_data`; se crea si no existe.
 - Next.js se compila a estático y FastAPI lo sirve en `/`.
-- La API escucha en `127.0.0.1:8000`; no hay autenticación real.
+- La API escucha en `127.0.0.1:8000`; la autenticación es local, sin tokens de sesión en el servidor.
 - CORS solo para desarrollo en `localhost:3000` y `127.0.0.1:3000`.
 - Variables de entorno vía `.env` opcional en Compose; `.env.example` documenta la clave.
 - El perfil E2E usa `DATABASE_PATH=/tmp/kanban-e2e.db` para no tocar la base persistente.

@@ -62,3 +62,29 @@ class ColumnCardOrder(ApiModel):
 
 class BoardCardOrder(ApiModel):
     columns: list[ColumnCardOrder] = Field(max_length=100)
+
+
+class AuthBase(ApiModel):
+    username: str = Field(min_length=1, max_length=80)
+
+    @field_validator("username")
+    @classmethod
+    def username_must_not_be_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("username must not be blank")
+        return value
+
+
+class RegisterRequest(AuthBase):
+    password: str = Field(min_length=6, max_length=200)
+
+
+class LoginRequest(AuthBase):
+    password: str = Field(min_length=1, max_length=200)
+
+
+class ChangePasswordRequest(AuthBase):
+    currentPassword: str = Field(min_length=1, max_length=200)
+    newPassword: str = Field(min_length=6, max_length=200)
+

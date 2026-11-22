@@ -140,7 +140,7 @@ Acción:
 
 `AGENTS.md` describe un estado que ya no existe:
 
-- Línea 14: credenciales `user` / `password`; el login real es `usuario` / `contraseña` (`frontend/src/components/SessionGate.tsx:43`).
+- Línea 14: credenciales fijas; el login actual valida las credenciales contra `/api/auth`.
 - Línea 27: modelo `google/gemma-4-26b-a4b-it:free`; el código usa `inclusionai/ling-3.2-flash:free` (`backend/app/openrouter.py:7`).
 - Línea 33: afirma que el frontend es una demo puramente frontend sin Docker; el proyecto ya está integrado y persiste en SQLite.
 

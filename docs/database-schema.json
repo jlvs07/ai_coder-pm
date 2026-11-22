@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "database": "SQLite",
   "tables": [
     {
@@ -17,6 +17,12 @@
           "type": "TEXT",
           "unique": true,
           "nullable": false
+        },
+        {
+          "name": "password_hash",
+          "type": "TEXT",
+          "nullable": true,
+          "purpose": "PBKDF2-SHA256 hash with random salt; null only for legacy rows until initialized."
         },
         {
           "name": "created_at",
@@ -60,7 +66,9 @@
         }
       ],
       "unique_constraints": [
-        ["user_id"]
+        [
+          "user_id"
+        ]
       ]
     },
     {
@@ -96,7 +104,10 @@
         }
       ],
       "unique_constraints": [
-        ["board_id", "position"]
+        [
+          "board_id",
+          "position"
+        ]
       ]
     },
     {
@@ -138,7 +149,10 @@
         }
       ],
       "unique_constraints": [
-        ["column_id", "position"]
+        [
+          "column_id",
+          "position"
+        ]
       ]
     }
   ],

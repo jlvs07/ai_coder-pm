@@ -135,6 +135,48 @@ describe("Kanban board", () => {
     cy.get('[data-testid^="column-"]').should("not.exist");
   });
 
+  it("registers a new user and changes the password from inside the app", () => {
+    const username = `cy-user-${Date.now()}`;
+    const initialPassword = "inicial123";
+    const newPassword = "actualizada123";
+
+    cy.visit("/");
+    cy.contains("button", "Regístrate").click();
+    cy.get('input[autocomplete="username"]').type(username);
+    cy.get('input[autocomplete="new-password"]').first().type(initialPassword);
+    cy.get('input[autocomplete="new-password"]').last().type(initialPassword);
+    cy.contains("button", "Crear cuenta").click();
+
+    cy.contains("h1", "Estudio Kanban").should("be.visible");
+    cy.get('[data-testid^="column-"]').should("have.length", 5);
+
+    cy.contains("button", "Cambiar contraseña").click();
+    cy.get(
+      '[aria-label="Cambiar contraseña"] input[autocomplete="current-password"]'
+    ).type(initialPassword);
+    cy.get(
+      '[aria-label="Cambiar contraseña"] input[autocomplete="new-password"]'
+    )
+      .first()
+      .type(newPassword);
+    cy.get(
+      '[aria-label="Cambiar contraseña"] input[autocomplete="new-password"]'
+    )
+      .last()
+      .type(newPassword);
+    cy.contains("button", "Guardar contraseña").click();
+    cy.contains('[role="status"]', "Contraseña actualizada correctamente.").should(
+      "be.visible"
+    );
+
+    cy.contains("button", "Cerrar sesión").click();
+    cy.get('input[autocomplete="username"]').type(username);
+    cy.get('input[autocomplete="current-password"]').type(newPassword);
+    cy.contains("button", "Acceder").click();
+    cy.contains("h1", "Estudio Kanban").should("be.visible");
+  });
+
+
   it("loads the Kanban board and shows the expected columns", () => {
     login();
 

@@ -7,7 +7,7 @@ Este directorio contiene el frontend MVP de la aplicación de gestión de proyec
 - Renderizar un tablero Kanban con columnas fijas y tarjetas editables.
 - Mostrar un chat lateral de IA que puede operar sobre el tablero y sincroniza los cambios confirmados por la API.
 - Exigir el login simulado antes de mostrar el tablero.
-- Permitir cerrar sesión; la sesión demo se conserva en `localStorage`.
+- Permitir registrarse, cambiar la contraseña y cerrar sesión; la sesión se conserva en `localStorage`.
 - Permitir renombrar columnas.
 - Permitir crear, borrar y reordenar tarjetas con arrastrar y soltar.
 - Compilar como exportación estática para servirla con FastAPI.
@@ -27,15 +27,16 @@ Este directorio contiene el frontend MVP de la aplicación de gestión de proyec
 - `src/app/page.tsx`: punto de entrada de la vista principal; renderiza `KanbanBoard`.
 - `src/components/KanbanBoard.tsx`: contenedor principal del tablero. Mantiene el estado del tablero, maneja drag & drop, creación y eliminación de tarjetas, y renombrado de columnas.
 - `src/components/AIChatPanel.tsx`: panel lateral de chat, historial de conversación de la sesión, estado de envío y errores.
-- `src/components/SessionGate.tsx`: protege la vista del tablero con el login local simulado (`usuario` / `contraseña`) y controla el cierre de sesión.
-- `src/components/SessionGate.test.tsx`: pruebas unitarias de acceso, credenciales incorrectas, persistencia local y cierre de sesión.
+- `src/components/SessionGate.tsx`: protege la vista del tablero, permite iniciar sesión o registrar una cuenta y cambiar la contraseña desde la cabecera.
+- `src/components/SessionGate.test.tsx`: pruebas unitarias de acceso, registro, cambio de contraseña, persistencia local y cierre de sesión.
 - `src/components/KanbanColumn.tsx`: representa cada columna del Kanban y contiene la UI de edición y creación de tarjetas.
 - `src/components/KanbanCard.tsx`: tarjeta individual de la columna.
 - `src/components/KanbanCardPreview.tsx`: preview visual que se usa durante el arrastre.
 - `src/components/NewCardForm.tsx`: formulario para crear nuevas tarjetas.
 - `src/lib/kanban.ts`: modelo de datos del tablero, `initialData` (referencia para pruebas) y lógica de movimiento de tarjetas (`moveCard`, `createId`).
 - `src/lib/kanban.test.ts`: pruebas unitarias de la lógica del tablero.
-- `src/lib/kanbanApi.ts`: cliente HTTP de la API (obtener tablero, CRUD de tarjetas, renombrar columna, guardar orden y chat). Usa rutas relativas `/api/...` y el usuario codificado `usuario`.
+- `src/lib/kanbanApi.ts`: cliente HTTP de la API (autenticación, obtener tablero, CRUD de tarjetas, renombrar columna, guardar orden y chat). Usa rutas relativas `/api/...` y el usuario de la sesión activa.
+- `src/lib/session.ts`: lectura, escritura y suscripción al usuario de la sesión en `localStorage`.
 - `src/components/KanbanBoard.test.tsx`: pruebas de UI del tablero.
 - `cypress/e2e/kanban.cy.ts`: pruebas E2E con Cypress.
 - `cypress.config.ts`: configuración E2E; por defecto apunta al stack local en `http://127.0.0.1:8000`.
@@ -62,7 +63,7 @@ La data inicial de referencia contiene 5 columnas y varias tarjetas de ejemplo. 
 
 - El tablero se carga desde la API al montar (`getBoard`); no hay fallback silencioso a `initialData`.
 - La ruta principal monta `SessionGate`; sin sesión se muestra el formulario y el tablero no se renderiza.
-- El marcador local de sesión sobrevive a recargas y se elimina al cerrar sesión. Este mecanismo es solo una simulación frontend, no una autenticación segura.
+- El usuario de la sesión sobrevive a recargas y se elimina al cerrar sesión; las credenciales se validan contra la API y la contraseña se guarda con hash PBKDF2. La sesión sigue siendo local, sin tokens en el servidor.
 - Renombrar una columna llama a `renameColumn` y refleja el cambio en la UI tras la confirmación de la API.
 - Crear una tarjeta llama a `createCard` y añade la tarjeta devuelta al estado.
 - Editar una tarjeta llama a `updateCard` y actualiza el estado con la respuesta.
@@ -99,4 +100,4 @@ Comandos actuales disponibles en `frontend/package.json`:
 
 ## Notas importantes
 
-El tablero persiste en SQLite a través de la API del backend. La sesión sigue siendo una simulación en `localStorage`, no autenticación real. En Docker, `next build` genera `out/` y FastAPI sirve esa exportación estática; para desarrollo de UI se puede usar `npm run dev` (requiere el backend aparte en `:8000`).
+El tablero persiste en SQLite a través de la API del backend. La sesión guarda el nombre de usuario en `localStorage` y las credenciales se validan contra la API local, sin tokens de servidor. En Docker, `next build` genera `out/` y FastAPI sirve esa exportación estática; para desarrollo de UI se puede usar `npm run dev` (requiere el backend aparte en `:8000`).
