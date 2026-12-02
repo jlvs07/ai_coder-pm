@@ -56,9 +56,7 @@ def board_chat(username: str, payload: BoardChatRequest) -> dict:
             build_chat_messages(board, payload),
         )
         ai_response = parse_ai_response(completion)
-    except OpenRouterError as error:
-        raise HTTPException(status_code=502, detail=str(error)) from error
-    except AIResponseError as error:
+    except (OpenRouterError, AIResponseError) as error:
         raise HTTPException(status_code=502, detail=str(error)) from error
 
     updated_board = None

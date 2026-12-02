@@ -31,17 +31,9 @@ def apply_board_update(username: str, update: BoardUpdate) -> dict:
         try:
             for action in update.actions:
                 if isinstance(action, ColumnRename):
-                    column = next(
-                        (
-                            item
-                            for item in next_board["columns"]
-                            if item["id"] == action.column_id
-                        ),
-                        None,
+                    _find_column(next_board, action.column_id)["title"] = (
+                        action.title
                     )
-                    if column is None:
-                        raise ValueError("unknown column")
-                    column["title"] = action.title
                 elif isinstance(action, CardCreate):
                     column = _find_column(next_board, action.column_id)
                     card_id = f"card-{uuid4().hex}"

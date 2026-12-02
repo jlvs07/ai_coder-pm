@@ -22,6 +22,11 @@ class BoardOrderError(Exception):
     pass
 
 
+def _validate_ids(provided: list[str], expected: set[str], message: str) -> None:
+    if len(provided) != len(set(provided)) or set(provided) != expected:
+        raise BoardOrderError(message)
+
+
 def read_board(
     connection: sqlite3.Connection, username: str
 ) -> tuple[str, dict] | None:
@@ -233,13 +238,11 @@ def reorder_cards(
         ).fetchall()
         expected_column_ids = {column["id"] for column in current_columns}
         provided_column_ids = [column_id for column_id, _ in columns]
-        if (
-            len(provided_column_ids) != len(set(provided_column_ids))
-            or set(provided_column_ids) != expected_column_ids
-        ):
-            raise BoardOrderError(
-                "Order must include every board column exactly once"
-            )
+        _validate_ids(
+            provided_column_ids,
+            expected_column_ids,
+            "Order must include every board column exactly once",
+        )
 
         card_rows = connection.execute(
             """
@@ -254,13 +257,11 @@ def reorder_cards(
         provided_card_ids = [
             card_id for _, card_ids in columns for card_id in card_ids
         ]
-        if (
-            len(provided_card_ids) != len(set(provided_card_ids))
-            or set(provided_card_ids) != current_card_ids
-        ):
-            raise BoardOrderError(
-                "Order must include every board card exactly once"
-            )
+        _validate_ids(
+            provided_card_ids,
+            current_card_ids,
+            "Order must include every board card exactly once",
+        )
 
         offset = len(card_rows) + max(
             (card["position"] for card in card_rows), default=0

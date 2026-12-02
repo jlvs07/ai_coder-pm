@@ -38,6 +38,11 @@ export const KanbanCard = ({ card, onDelete, onUpdate }: KanbanCardProps) => {
     }
   };
 
+  const resetDraft = () => {
+    setTitle(card.title);
+    setDetails(card.details);
+  };
+
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -56,7 +61,6 @@ export const KanbanCard = ({ card, onDelete, onUpdate }: KanbanCardProps) => {
       {...listeners}
       role="group"
       aria-label={card.title}
-      aria-disabled={undefined}
       data-testid={`card-${card.id}`}
     >
       {isEditing ? (
@@ -85,8 +89,7 @@ export const KanbanCard = ({ card, onDelete, onUpdate }: KanbanCardProps) => {
             <button
               type="button"
               onClick={() => {
-                setTitle(card.title);
-                setDetails(card.details);
+                resetDraft();
                 setIsEditing(false);
               }}
               className="rounded-full border border-[var(--stroke)] px-3 py-2 text-xs font-semibold text-[var(--gray-text)]"
@@ -109,8 +112,7 @@ export const KanbanCard = ({ card, onDelete, onUpdate }: KanbanCardProps) => {
             <button
               type="button"
               onClick={() => {
-                setTitle(card.title);
-                setDetails(card.details);
+                resetDraft();
                 setIsEditing(true);
               }}
               className="rounded-lg border border-transparent p-2 text-[var(--primary-blue)] transition hover:border-[var(--stroke)] hover:bg-[var(--surface)]"

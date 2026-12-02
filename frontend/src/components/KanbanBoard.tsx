@@ -217,10 +217,14 @@ export const KanbanBoard = () => {
     );
   };
 
-  const handleDragStart = (event: DragStartEvent) => {
-    setActiveCardId(event.active.id as string);
+  const clearDropTarget = () => {
     setDropTarget(null);
     overRef.current = null;
+  };
+
+  const handleDragStart = (event: DragStartEvent) => {
+    setActiveCardId(event.active.id as string);
+    clearDropTarget();
   };
 
   const handleDragOver = (event: DragOverEvent) => {
@@ -248,8 +252,7 @@ export const KanbanBoard = () => {
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     setActiveCardId(null);
-    setDropTarget(null);
-    overRef.current = null;
+    clearDropTarget();
 
     if (!over || active.id === over.id || !board) {
       return;
@@ -470,8 +473,7 @@ export const KanbanBoard = () => {
           onDragEnd={handleDragEnd}
           onDragCancel={() => {
             setActiveCardId(null);
-            setDropTarget(null);
-            overRef.current = null;
+            clearDropTarget();
           }}
         >
           <div className="grid items-stretch gap-6 2xl:grid-cols-[minmax(0,1fr)_340px]">

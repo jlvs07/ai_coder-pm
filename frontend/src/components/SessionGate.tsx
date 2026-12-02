@@ -88,6 +88,13 @@ export const SessionGate = ({ children }: SessionGateProps) => {
     }
   };
 
+  const switchMode = (nextMode: AuthMode) => {
+    setMode(nextMode);
+    setPassword("");
+    setConfirmPassword("");
+    setAuthError(null);
+  };
+
   const handleLogout = () => {
     clearSession();
     setMode("login");
@@ -338,12 +345,7 @@ export const SessionGate = ({ children }: SessionGateProps) => {
               <button
                 type="button"
                 className="font-semibold text-[var(--primary-blue)] underline-offset-4 hover:underline"
-                onClick={() => {
-                  setMode("register");
-                  setPassword("");
-                  setConfirmPassword("");
-                  setAuthError(null);
-                }}
+                onClick={() => switchMode("register")}
               >
                 Regístrate
               </button>
@@ -354,12 +356,7 @@ export const SessionGate = ({ children }: SessionGateProps) => {
               <button
                 type="button"
                 className="font-semibold text-[var(--primary-blue)] underline-offset-4 hover:underline"
-                onClick={() => {
-                  setMode("login");
-                  setPassword("");
-                  setConfirmPassword("");
-                  setAuthError(null);
-                }}
+                onClick={() => switchMode("login")}
               >
                 Inicia sesión
               </button>

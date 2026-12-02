@@ -74,12 +74,10 @@ export const initialData: BoardData = {
 const isColumnId = (columns: Column[], id: string) =>
   columns.some((column) => column.id === id);
 
-const findColumnId = (columns: Column[], id: string) => {
-  if (isColumnId(columns, id)) {
-    return id;
-  }
-  return columns.find((column) => column.cardIds.includes(id))?.id;
-};
+const findColumn = (columns: Column[], id: string) =>
+  columns.find(
+    (column) => column.id === id || column.cardIds.includes(id)
+  );
 
 export const moveCard = (
   columns: Column[],
@@ -87,21 +85,10 @@ export const moveCard = (
   overId: string,
   position: "before" | "after" = "before"
 ): Column[] => {
-  const activeColumnId = findColumnId(columns, activeId);
-  const overColumnId = findColumnId(columns, overId);
+  const activeColumn = findColumn(columns, activeId);
+  const overColumn = findColumn(columns, overId);
 
-  if (!activeColumnId || !overColumnId) {
-    return columns;
-  }
-
-  const activeColumn = columns.find((column) => column.id === activeColumnId);
-  const overColumn = columns.find((column) => column.id === overColumnId);
-
-  if (!activeColumn || !overColumn) {
-    return columns;
-  }
-
-  if (activeId === overId) {
+  if (!activeColumn || !overColumn || activeId === overId) {
     return columns;
   }
 
@@ -110,36 +97,36 @@ export const moveCard = (
     return columns;
   }
 
-  const nextActiveCardIds = [...activeColumn.cardIds];
-  nextActiveCardIds.splice(activeIndex, 1);
-
+  const overIsColumn = isColumnId(columns, overId);
+  const nextActiveCardIds = activeColumn.cardIds.filter(
+    (_, index) => index !== activeIndex
+  );
   const nextOverCardIds =
-    activeColumnId === overColumnId
+    activeColumn.id === overColumn.id
       ? nextActiveCardIds
       : [...overColumn.cardIds];
-  const overIndex = isColumnId(columns, overId)
+  const overIndex = overIsColumn
     ? nextOverCardIds.length
     : nextOverCardIds.indexOf(overId);
 
   if (overIndex === -1) {
     return columns;
   }
+
   nextOverCardIds.splice(
-    overIndex + (position === "after" && !isColumnId(columns, overId) ? 1 : 0),
+    overIndex + (position === "after" && !overIsColumn ? 1 : 0),
     0,
     activeId
   );
 
+  const activeCardIds =
+    activeColumn.id === overColumn.id ? nextOverCardIds : nextActiveCardIds;
+
   return columns.map((column) => {
-    if (column.id === activeColumnId) {
-      return {
-        ...column,
-        cardIds:
-          activeColumnId === overColumnId
-            ? nextOverCardIds
-            : nextActiveCardIds,
-      };
-    } else if (column.id === overColumnId) {
+    if (column.id === activeColumn.id) {
+      return { ...column, cardIds: activeCardIds };
+    }
+    if (column.id === overColumn.id) {
       return { ...column, cardIds: nextOverCardIds };
     }
     return column;

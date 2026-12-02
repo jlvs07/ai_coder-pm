@@ -12,6 +12,7 @@ FALLBACK_MODELS = (
 MODELS = (MODEL, *FALLBACK_MODELS)
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 REQUEST_TIMEOUT_SECONDS = 30
+TIMEOUT_MESSAGE = "El asistente agotó el tiempo de espera."
 
 
 class OpenRouterError(Exception):
@@ -52,16 +53,12 @@ def request_completion(
         ) from error
     except URLError as error:
         if isinstance(error.reason, TimeoutError):
-            raise OpenRouterError(
-                "El asistente agotó el tiempo de espera."
-            ) from error
+            raise OpenRouterError(TIMEOUT_MESSAGE) from error
         raise OpenRouterError(
             "No se pudo conectar con el asistente."
         ) from error
     except TimeoutError as error:
-        raise OpenRouterError(
-            "El asistente agotó el tiempo de espera."
-        ) from error
+        raise OpenRouterError(TIMEOUT_MESSAGE) from error
     except json.JSONDecodeError as error:
         raise OpenRouterError(
             "El asistente devolvió una respuesta no válida."
